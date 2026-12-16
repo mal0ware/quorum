@@ -1,6 +1,6 @@
 """Placebo test: random size-matched firms with no insider cluster.
 
-    uv run python scripts/placebo.py [--draws 100] [--fast]
+    uv run python scripts/placebo.py [--draws 149] [--fast]
 
 Reads only the files already in data/ (checked against results/data_manifest.csv
 first, like reproduce.py) and makes no network calls. Writes
@@ -48,7 +48,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--fast", action="store_true", help="synthetic data, no data/ needed")
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data")
-    parser.add_argument("--draws", type=int, default=100)
+    parser.add_argument("--draws", type=int, default=149)
     parser.add_argument("--seed", type=int, default=20261216)
     args = parser.parse_args()
     started = time.time()
