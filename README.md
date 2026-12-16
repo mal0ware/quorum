@@ -104,6 +104,19 @@ Filings are joined to prices by SEC CIK. As a check, the median price the inside
 
 By year the reconciled share runs from 90% (2004) to 99% (2019). The 196 events that do not reconcile are flagged in `results/cluster_events.csv` and kept in the main sample, since the sample was set before this check existed. Dropping them is the "reconciled only" row above. The unreconciled events are missing splits, private purchases away from the market price, bad filings or wrong joins, and I cannot tell these apart.
 
+### Placebo: size-matched firms with no cluster (2026-12-16)
+
+For every priced cluster, `scripts/placebo.py` draws one firm at random from the 20 stocks nearest the event stock in dollar volume that were liquid that month, traded on the entry day and had no cluster of their own within 182 days. The placebo firm takes the event's date and is measured exactly like a cluster stock, against its own five matched controls. 149 such placebo sets, seed 20261216, from the same cached files (the run checks them against `results/data_manifest.csv` first and touches no network). Output: `results/placebo.csv` and `results/placebo_draws.csv`.
+
+| 63-day mean against matched controls | Before July 2012 | From July 2012 |
+|---|---|---|
+| Cluster events | 2.54% | 0.18% |
+| Placebo sets: mean of the 149 means | 0.05% | -0.05% |
+| Placebo sets: 2.5th to 97.5th percentile | -1.07% to 1.23% | -1.47% to 1.20% |
+| Placebo sets at or above the cluster mean | 0 of 149 (p = 0.007) | 57 of 149 (p = 0.39) |
+
+The matching itself does not create a return: random size-matched firms on the same dates average about zero against their controls in both periods. The early cluster mean sits above every placebo set. That p-value is smaller than the overlap-robust test's (t = 2.0), and it should not be read as stronger evidence. The placebo sets share the cluster dates, so they vary only in which firms were drawn and not in what the market did on those dates. Like the main test, it compares survivors with survivors and says nothing about the clusters that cannot be priced.
+
 ### Routine and opportunistic insiders
 
 The split from Cohen, Malloy and Pomorski did not replicate. Opportunistic buys beat routine buys by 0.16% a month before July 2012 (t = 0.5) and by -0.08% after (t = -0.3). The paper reports 0.68% a month for 1989 to 2007. The test has little power here: the filings start in mid-2003, so the first labels are for 2006, and the buy portfolios hold about 20 stocks a month.
