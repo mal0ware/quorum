@@ -1,24 +1,33 @@
 # Quorum
 
+[![ci](https://github.com/mal0ware/quorum/actions/workflows/ci.yml/badge.svg)](https://github.com/mal0ware/quorum/actions/workflows/ci.yml)
+
 When three or more insiders at one company buy in the same month, does the stock go on to beat similar stocks? And did that stop after the research on it became well known in 2012?
 
-Free data cannot settle either question. Among companies that are still listed, the stocks beat size-matched controls by 2.5% over the next three months before July 2012 (t = 2.0, 1,706 events) and by 0.2% from July 2012 on (t = 0.3, 3,205 events). The same events held as a monthly portfolio earn 0.20% a month over the benchmark before July 2012 (t = 1.0) and 0.04% after (t = 0.2). The median event before July 2012 is +0.5%, with a 95% interval from -0.2% to +1.5%. The change between the two periods is not significant in the main tests (t = -1.7 against matched controls, t = -0.6 as a monthly portfolio).
+Free data cannot settle either question. Among companies that are still listed, these stocks beat size-matched controls by 2.5% over three months before July 2012 (t = 2.0, 1,706 events) and by 0.2% after (t = 0.3, 3,205 events). The early number is weak evidence. I only have prices for 23% of the early clusters, and the same events held as a monthly portfolio earn 0.20% a month over the benchmark (t = 1.0). The drop between the two periods is not significant in the main tests.
 
 ![Estimates of the abnormal return after a cluster, before and after July 2012, with 95% intervals](results/fig1_estimates.png)
 
-The main limit is survivorship. The free price file holds companies that were still listed in 2024 or later (all but 6 of its 12,611 price series run that far). It can price 23% of the clusters found before July 2012 and 44% of those found after. If 4% of the unpriced early clusters lost everything over the three months, the early mean is zero. At a 30% loss it takes 13%. I have no delisting data to say which is closer, so the early number is an upper bound on a quantity I cannot measure.
+I also drew 149 sets of random size-matched firms with no cluster on the same dates. None reached the early cluster return. That test compares survivors with survivors too.
 
-An earlier version of this page led with "2.8%, t = 2.7". That t-statistic clustered standard errors by entry month while the return window is three months long, so neighbouring events share most of their return days. Allowing for the overlap gives t = 2.4 against the same benchmark. The correction was smaller than the gap between the event study and the monthly portfolio, which is the larger reason to doubt the result.
+## Run it
 
-## Reproduce
+A check on synthetic data, with no downloads:
 
 ```
 uv sync
-uv run python scripts/fetch_data.py     # about 1.3 GB into data/, no account or key
-uv run python scripts/reproduce.py      # about 2 minutes, writes results/
+uv run python scripts/reproduce.py --fast
 ```
 
-`reproduce.py` hashes every input file and compares it with `results/data_manifest.csv` before it does anything else. If all seven match it prints `SNAPSHOT MATCHES` and rebuilds the committed tables. If any file differs it names the file, prints `SNAPSHOT DIFFERS`, and stops. With `--accept-snapshot` it runs anyway and rewrites the manifest, and the tables will then differ from the numbers on this page.
+On real data:
+
+```
+uv run python scripts/fetch_data.py                      # about 1.3 GB, no account or key
+uv run python scripts/reproduce.py --accept-snapshot     # writes results/
+uv run python scripts/placebo.py                         # the placebo test, writes results/placebo*.csv
+```
+
+The price file is rewritten daily, so your download will not match mine and your numbers will differ from the ones on this page. Without `--accept-snapshot` the script stops and names the files that changed. With it, the script also rewrites `results/data_manifest.csv`.
 
 What can be reproduced:
 
@@ -41,6 +50,8 @@ Abnormal return over 63 trading days, entering at the close of the day after the
 | Against all liquid stocks in the price file, equal weight | 2.8% (t 2.4) | 0.4% (t 0.7) | -2.4 (t -1.8) |
 | Monthly portfolio, three-month hold, excess per month | 0.20% (t 1.0) | 0.04% (t 0.2) | -0.16 (t -0.6) |
 | Median event, against all liquid stocks | 0.5% (-0.2 to 1.5) | -0.7% (-2.3 to 0.4) | -1.2 (-3.1 to 0.0) |
+
+An earlier version of this page led with "2.8%, t = 2.7". That t-statistic clustered standard errors by entry month while the return window is three months long, so neighbouring events share most of their return days. Allowing for the overlap gives t = 2.4 against the same benchmark. The correction was smaller than the gap between the event study and the monthly portfolio, which is the larger reason to doubt the result.
 
 The event study and the monthly portfolio use the same events and disagree. The event study weights every event equally, so months with many clusters count for more. Late 2008 and 2009 had many. The portfolio weights every month equally. A t of 2.0 to 2.4 in one and 1.0 in the other is weak evidence for an effect among survivors, and both sit on top of the survivorship problem.
 
@@ -70,6 +81,8 @@ Dropping 2009 cuts the early mean from 2.8% to 1.6%. It also removes most of the
 By year, the mean is positive in eight of the nine years from 2003 to 2011 and in eight of the fourteen years from 2012 to 2025.
 
 ### How large the survivorship bias could be
+
+The main limit is survivorship. The free price file holds companies that were still listed in 2024 or later (all but 6 of its 12,611 price series run that far). It can price 23% of the clusters found before July 2012 and 44% of those found after. If 4% of the unpriced early clusters lost everything over the three months, the early mean is zero. At a 30% loss it takes 13%. I have no delisting data to say which is closer, so the early number is an upper bound on a quantity I cannot measure.
 
 ![Clusters found and clusters priced, by year](results/fig4_coverage.png)
 
@@ -146,7 +159,7 @@ No data is committed. Nothing here needs an account or a key.
 
 ## How it is tested
 
-100 tests, none of which touch the network.
+102 tests, none of which touch the network.
 
 - Cluster detection on hand-built filings: the window, the cooldown, one insider buying three times, a stale trade filed late
 - The routine-trader rule against the paper's definition, case by case
@@ -157,6 +170,7 @@ No data is committed. Nothing here needs an account or a key.
 - The snapshot check: a changed file stops the run and is named
 - A synthetic data set with a planted drift before the split date and none after, which the pipeline has to recover
 - Running `reproduce` twice gives identical tables
+- The placebo test on random firms with no cluster
 
 ## Layout
 
@@ -164,7 +178,8 @@ No data is committed. Nothing here needs an account or a key.
 src/quorum/               the code
 tests/                    the tests
 scripts/fetch_data.py     downloads public data into data/ (never committed)
-scripts/reproduce.py      checks the input hashes, then rebuilds every figure and table
+scripts/reproduce.py      checks the input hashes, then rebuilds every figure and table except the placebo ones
+scripts/placebo.py        the random-firm placebo test, writes results/placebo.csv and placebo_draws.csv
 results/                  committed figures and small tables
 PAPER.md                  citations, formulas, comparison with the sources, what was chosen when
 ```
@@ -174,7 +189,7 @@ PAPER.md                  citations, formulas, comparison with the sources, what
 - Delisted companies are missing, and more of them are missing early. This is the main limit and it is covered above.
 - The two periods differ in coverage (23% and 44%), so a difference between them could come from the data alone.
 - The evidence for an effect among survivors depends on the test. Event-time means give t between 2.0 and 3.6. The monthly portfolio gives 1.0 and the median's interval includes zero.
-- Everything added after the first results is post hoc: the overlap-robust errors, matched controls, the 2009, winsorised, reconciled and 2007 to 2014 rows, and the survivorship bounds. `PAPER.md` lists what was set when.
+- Everything added after the first results is post hoc: the overlap-robust errors, matched controls, the 2009, winsorised, reconciled and 2007 to 2014 rows, the survivorship bounds and the placebo test. `PAPER.md` lists what was set when.
 - Size is matched on dollar volume. There are no market capitalisations in the data.
 - Costs are a flat 1% per round trip. That is an assumption. Small stocks can cost more.
 - Prices come from Yahoo Finance through a third party. The code drops 773 isolated price spikes and blanks 322 one-day moves above tenfold. Other errors may remain.

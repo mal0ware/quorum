@@ -190,6 +190,7 @@ Added after those results were public, in answer to a review, and so post hoc:
 - The rows without 2009, the winsorised rows at 1% and 5%, and the 2007 to 2014 window. I picked 2009 because the first results showed its mean of 11.1% beside a median of -0.9%. I picked 2007 to 2014 from the coverage table: the share of clusters priced is between 19% and 26% in each of those years, on both sides of the split date.
 - The survivorship bounds and their grid of losses and shares.
 - The split-aware price check, its 30-day window and 10% tolerance, and the flag on each event.
+- The placebo test on random size-matched firms with no cluster (`scripts/placebo.py`, 16 December 2026).
 - Leading with matched controls and the monthly portfolio in the README. With the first results in hand, the choice of which number to lead with is itself post hoc. Every benchmark is reported side by side so the reader can pick another.
 
 Nothing in the first specification was changed. The unreconciled events stay in the main sample for the same reason.
