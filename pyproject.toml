@@ -8,7 +8,7 @@ license = { text = "MIT" }
 dependencies = [
     "numpy==2.3.4",
     "pandas==2.3.3",
-    "pyarrow==22.0.0",
+    "pyarrow==26.0.1",
     "matplotlib==3.10.7",
 ]
 
